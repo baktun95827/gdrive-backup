@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONFIG_FILE="${GDRIVE_BACKUP_ENV:-${HOME}/.config/restic/gdrive-backup.env}"
+if [[ -f "${CONFIG_FILE}" ]]; then
+  # shellcheck disable=SC1090
+  source "${CONFIG_FILE}"
+fi
+
+export PATH="${HOME}/.local/bin:${PATH}"
+export RESTIC_REPOSITORY="${RESTIC_REPOSITORY:-rclone:gdrive:Backups/sync-restic}"
+export RESTIC_PASSWORD_FILE="${RESTIC_PASSWORD_FILE:-${HOME}/.config/restic/sync-gdrive.password}"
+export RESTIC_COMPRESSION="${RESTIC_COMPRESSION:-auto}"
+export RESTIC_PACK_SIZE="${RESTIC_PACK_SIZE:-64}"
+
+RESTIC_BIN="${RESTIC_BIN:-$(command -v restic)}"
+RCLONE_BIN="${RCLONE_BIN:-$(command -v rclone)}"
+RCLONE_CONNECTIONS="${RCLONE_CONNECTIONS:-5}"
+RCLONE_DRIVE_CHUNK_SIZE="${RCLONE_DRIVE_CHUNK_SIZE:-64M}"
+RCLONE_DRIVE_PACER_MIN_SLEEP="${RCLONE_DRIVE_PACER_MIN_SLEEP:-10ms}"
+RCLONE_LOW_LEVEL_RETRIES="${RCLONE_LOW_LEVEL_RETRIES:-20}"
+
+exec "${RESTIC_BIN}" \
+  -o "rclone.program=${RCLONE_BIN}" \
+  -o "rclone.args=serve restic --stdio --drive-use-trash=false --drive-chunk-size=${RCLONE_DRIVE_CHUNK_SIZE} --drive-pacer-min-sleep=${RCLONE_DRIVE_PACER_MIN_SLEEP} --fast-list --low-level-retries=${RCLONE_LOW_LEVEL_RETRIES}" \
+  -o "rclone.connections=${RCLONE_CONNECTIONS}" \
+  "$@"

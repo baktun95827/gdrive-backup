@@ -1,0 +1,16 @@
+[Unit]
+Description=Daily restic backup to Google Drive
+After=default.target
+StartLimitIntervalSec=30m
+StartLimitBurst=4
+
+[Service]
+Type=exec
+ExecStart=%h/.local/bin/backup-sync-gdrive.sh
+Restart=on-failure
+RestartSec=5m
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+StandardOutput=journal
+StandardError=journal

@@ -1,0 +1,10 @@
+# Local secrets and machine-specific configs
+*.env
+!config.env.example
+*.password
+*.conf
+*.bak
+*.bak.*
+*.log
+.DS_Store
+Thumbs.db
